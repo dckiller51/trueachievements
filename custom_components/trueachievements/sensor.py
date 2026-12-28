@@ -13,6 +13,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -155,10 +156,10 @@ class TrueAchievementsSensor(
         self.entity_description = description
         self._attr_unique_id = f"ta_{coordinator.gamer_id}_{description.key}"
         self._attr_translation_key = description.translation_key
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, coordinator.gamer_id)},
-            "name": f"TrueAchievements ({coordinator.gamer_tag})",
-        }
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, coordinator.gamer_id)},
+            name=f"TrueAchievements ({coordinator.gamer_tag})",
+        )
 
     @property
     def native_value(self) -> Any:
@@ -185,10 +186,10 @@ class TANowPlayingSensor(
         super().__init__(coordinator)
         self._attr_translation_key = "now_playing"
         self._attr_unique_id = f"ta_{coordinator.gamer_id}_now_playing"
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, coordinator.gamer_id)},
-            "name": f"TrueAchievements ({coordinator.gamer_tag})",
-        }
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, coordinator.gamer_id)},
+            name=f"TrueAchievements ({coordinator.gamer_tag})",
+        )
 
     async def async_added_to_hass(self) -> None:
         """Follow the Xbox image entity, whose access token changes regularly."""

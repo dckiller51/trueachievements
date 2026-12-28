@@ -13,6 +13,7 @@ from homeassistant.components.binary_sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -76,10 +77,10 @@ class TABinarySensorEntity(
         self._attr_unique_id = f"ta_{coordinator.gamer_id}_{description.key}"
         self._attr_translation_key = description.key
 
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, coordinator.gamer_id)},
-            "name": f"TrueAchievements ({coordinator.gamer_tag})",
-        }
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, coordinator.gamer_id)},
+            name=f"TrueAchievements ({coordinator.gamer_tag})",
+        )
 
     @property
     def is_on(self) -> bool:

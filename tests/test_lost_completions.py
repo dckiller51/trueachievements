@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
-from homeassistant.core import Event, HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant.common import MockConfigEntry, async_capture_events
 
 from custom_components.trueachievements.const import (
     CONF_FILE_ONLY,
@@ -52,8 +51,7 @@ async def test_lost_completion_is_reported_then_cleared(
     games_file: Path,
 ) -> None:
     """A game back below 100% is listed, then removed once completed again."""
-    events: list[Event[dict[str, Any]]] = []
-    hass.bus.async_listen(EVENT_COMPLETION_LOST, events.append)
+    events = async_capture_events(hass, EVENT_COMPLETION_LOST)
     games_file.write_bytes(build_csv([forza(120, 120), gears(100, 100)]))
     entry = await setup_integration(make_entry(data={CONF_FILE_ONLY: True}))
     entity_id = get_entity_id(hass, "sensor", "lost_completions")
@@ -240,8 +238,7 @@ async def test_event_is_not_fired_again_after_a_restart(
 
     The notification is created again, as notifications do not survive a restart.
     """
-    events: list[Event[dict[str, Any]]] = []
-    hass.bus.async_listen(EVENT_COMPLETION_LOST, events.append)
+    events = async_capture_events(hass, EVENT_COMPLETION_LOST)
     games_file.write_bytes(build_csv([forza(120, 120)]))
     entry = await setup_integration(make_entry(data={CONF_FILE_ONLY: True}))
     games_file.write_bytes(build_csv([forza(120, 135)]))
