@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -39,10 +40,10 @@ class TAReloadMappingButton(
         """Initialize the button."""
         super().__init__(coordinator)
         self._attr_unique_id = f"ta_{coordinator.gamer_id}_reload_mapping"
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, coordinator.gamer_id)},
-            "name": f"TrueAchievements ({coordinator.gamer_tag})",
-        }
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, coordinator.gamer_id)},
+            name=f"TrueAchievements ({coordinator.gamer_tag})",
+        )
 
     async def async_press(self) -> None:
         """Reload the mapping file and refresh the data."""
